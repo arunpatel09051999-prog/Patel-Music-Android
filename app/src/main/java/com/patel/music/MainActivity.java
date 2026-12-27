@@ -53,53 +53,87 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
 
+        View spacerTop=new View(this);
+        root.addView(spacerTop,new LinearLayout.LayoutParams(1,0,1));
+
         TextView brand=new TextView(this);
         brand.setText("Patel Music");
         brand.setTextColor(ink);
-        brand.setTextSize(27);
+        brand.setTextSize(30);
         brand.setTypeface(null,Typeface.BOLD);
         brand.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams brandP=new LinearLayout.LayoutParams(-1,-2);
-        brandP.topMargin=28;
-        brandP.bottomMargin=8;
-        root.addView(brand,brandP);
+        root.addView(brand,new LinearLayout.LayoutParams(-1,-2));
 
         TextView subtitle=new TextView(this);
-        subtitle.setText("Find your favourite music");
+        subtitle.setText("Discover music. Play what you love.");
         subtitle.setTextColor(muted);
         subtitle.setTextSize(14);
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subP=new LinearLayout.LayoutParams(-1,-2);
+        subP.topMargin=8;
         subP.bottomMargin=30;
         root.addView(subtitle,subP);
 
         LinearLayout searchBox=new LinearLayout(this);
         searchBox.setGravity(Gravity.CENTER_VERTICAL);
-        searchBox.setPadding(16,2,8,2);
-        searchBox.setBackground(shape(Color.WHITE,32,Color.rgb(218,220,224)));
-        LinearLayout.LayoutParams sbp=new LinearLayout.LayoutParams(-1,54);
-        sbp.bottomMargin=20;
+        searchBox.setPadding(18,6,12,6);
+        searchBox.setBackground(shape(Color.WHITE,60,Color.rgb(235,237,240)));
+        searchBox.setElevation(9);
+        LinearLayout.LayoutParams sbp=new LinearLayout.LayoutParams(-1,76);
+        sbp.bottomMargin=22;
         root.addView(searchBox,sbp);
+
+        TextView googleG=new TextView(this);
+        android.text.SpannableString gText=new android.text.SpannableString("G");
+        gText.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(66,133,244)),0,1,0);
+        googleG.setText(gText);
+        googleG.setTextSize(34);
+        googleG.setTypeface(null,Typeface.BOLD);
+        googleG.setGravity(Gravity.CENTER);
+        searchBox.addView(googleG,new LinearLayout.LayoutParams(42,-1));
 
         query=new EditText(this);
         query.setSingleLine(true);
         query.setTextSize(16);
         query.setTextColor(ink);
-        query.setHintTextColor(muted);
-        query.setHint("Search songs, artists...");
+        query.setHintTextColor(Color.rgb(125,130,138));
+        query.setHint("Search songs or artists");
         query.setBackgroundColor(Color.TRANSPARENT);
-        query.setPadding(0,0,8,0);
+        query.setPadding(12,0,4,0);
         query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         searchBox.addView(query,new LinearLayout.LayoutParams(0,-1,1));
 
+        TextView magic=new TextView(this);
+        magic.setText("✦");
+        magic.setTextSize(27);
+        magic.setTextColor(Color.rgb(40,40,40));
+        magic.setGravity(Gravity.CENTER);
+        searchBox.addView(magic,new LinearLayout.LayoutParams(38,-1));
+
+        TextView mic=new TextView(this);
+        mic.setText("🎙");
+        mic.setTextSize(21);
+        mic.setGravity(Gravity.CENTER);
+        searchBox.addView(mic,new LinearLayout.LayoutParams(42,-1));
+
         searchIcon=new TextView(this);
-        searchIcon.setText("🔍");
-        searchIcon.setTextSize(22);
+        searchIcon.setText("◎");
+        searchIcon.setTextSize(30);
+        searchIcon.setTextColor(ink);
         searchIcon.setGravity(Gravity.CENTER);
-        searchIcon.setPadding(8,0,8,0);
-        searchBox.addView(searchIcon,new LinearLayout.LayoutParams(44,-1));
+        searchBox.addView(searchIcon,new LinearLayout.LayoutParams(42,-1));
         searchIcon.setOnClickListener(v->doSearch());
         query.setOnEditorActionListener((v,a,e)->{doSearch();return true;});
+
+        TextView hint=new TextView(this);
+        hint.setText("Search YouTube music and videos");
+        hint.setTextColor(Color.rgb(150,150,150));
+        hint.setTextSize(12);
+        hint.setGravity(Gravity.CENTER);
+        root.addView(hint,new LinearLayout.LayoutParams(-1,-2));
+
+        View spacerBottom=new View(this);
+        root.addView(spacerBottom,new LinearLayout.LayoutParams(1,0,1));
 
         player=new WebView(this);
         player.setVisibility(View.GONE);
