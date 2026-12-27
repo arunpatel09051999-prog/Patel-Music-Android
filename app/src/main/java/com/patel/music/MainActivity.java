@@ -4,7 +4,12 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
+import android.view.Gravity;
+import android.view.inputmethod.EditorInfo;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -20,35 +25,81 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     LinearLayout results;
     EditText query;
-    Button search;
+    TextView searchIcon;
     WebView player;
-    int white=Color.WHITE, muted=Color.rgb(170,170,180), bg=Color.rgb(15,16,22), accent=Color.rgb(29,185,84);
+    final int ink=Color.rgb(32,33,36), muted=Color.rgb(95,99,104), page=Color.WHITE;
+
+    GradientDrawable shape(int color,int radius,int strokeColor) {
+        GradientDrawable d=new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        if(strokeColor!=0) d.setStroke(1,strokeColor);
+        return d;
+    }
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
-        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
-        scroll.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+
+        ScrollView scroll=new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(page);
         LinearLayout root=new LinearLayout(this);
-        root.setPadding(20,28,20,20);
+        root.setPadding(20,24,20,24);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(root);
         setContentView(scroll);
 
         TextView brand=new TextView(this);
-        brand.setText("PATEL MUSIC");
-        brand.setTextColor(accent);
-        brand.setTextSize(25);
+        brand.setText("Patel Music");
+        brand.setTextColor(ink);
+        brand.setTextSize(27);
         brand.setTypeface(null,Typeface.BOLD);
-        root.addView(brand);
+        brand.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams brandP=new LinearLayout.LayoutParams(-1,-2);
+        brandP.topMargin=28;
+        brandP.bottomMargin=8;
+        root.addView(brand,brandP);
 
         TextView subtitle=new TextView(this);
-        subtitle.setText("Search and play music inside the app");
+        subtitle.setText("Find your favourite music");
         subtitle.setTextColor(muted);
         subtitle.setTextSize(14);
-        subtitle.setPadding(0,6,0,18);
-        root.addView(subtitle);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subP=new LinearLayout.LayoutParams(-1,-2);
+        subP.bottomMargin=30;
+        root.addView(subtitle,subP);
+
+        LinearLayout searchBox=new LinearLayout(this);
+        searchBox.setGravity(Gravity.CENTER_VERTICAL);
+        searchBox.setPadding(16,2,8,2);
+        searchBox.setBackground(shape(Color.WHITE,32,Color.rgb(218,220,224)));
+        LinearLayout.LayoutParams sbp=new LinearLayout.LayoutParams(-1,54);
+        sbp.bottomMargin=20;
+        root.addView(searchBox,sbp);
+
+        query=new EditText(this);
+        query.setSingleLine(true);
+        query.setTextSize(16);
+        query.setTextColor(ink);
+        query.setHintTextColor(muted);
+        query.setHint("Search songs, artists...");
+        query.setBackgroundColor(Color.TRANSPARENT);
+        query.setPadding(0,0,8,0);
+        query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchBox.addView(query,new LinearLayout.LayoutParams(0,-1,1));
+
+        searchIcon=new TextView(this);
+        searchIcon.setText("🔍");
+        searchIcon.setTextSize(22);
+        searchIcon.setGravity(Gravity.CENTER);
+        searchIcon.setPadding(8,0,8,0);
+        searchBox.addView(searchIcon,new LinearLayout.LayoutParams(44,-1));
+        searchIcon.setOnClickListener(v->doSearch());
+        query.setOnEditorActionListener((v,a,e)->{doSearch();return true;});
 
         player=new WebView(this);
         player.setVisibility(View.GONE);
@@ -58,35 +109,13 @@ public class MainActivity extends Activity {
         ws.setDomStorageEnabled(true);
         ws.setMediaPlaybackRequiresUserGesture(true);
         player.setWebChromeClient(new WebChromeClient());
-        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1, (int)(getResources().getDisplayMetrics().density*220));
-        pp.bottomMargin=16;
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,(int)(getResources().getDisplayMetrics().density*220));
+        pp.bottomMargin=18;
         root.addView(player,pp);
-
-        query=new EditText(this);
-        query.setSingleLine(true);
-        query.setHint("Search songs, artists...");
-        query.setHintTextColor(muted);
-        query.setTextColor(white);
-        query.setPadding(16,12,16,12);
-        query.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-        root.addView(query);
-
-        search=new Button(this);
-        search.setText("SEARCH SONGS");
-        search.setTextColor(Color.BLACK);
-        search.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);
-        bp.topMargin=10;
-        root.addView(search,bp);
 
         results=new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);
-        rp.topMargin=20;
-        root.addView(results,rp);
-
-        search.setOnClickListener(v->doSearch());
-        query.setOnEditorActionListener((v,a,e)->{doSearch();return true;});
+        root.addView(results,new LinearLayout.LayoutParams(-1,-2));
         if(BuildConfig.YOUTUBE_API_KEY.isEmpty()) showMessage("YouTube API key is not configured.");
     }
 
@@ -95,8 +124,9 @@ public class MainActivity extends Activity {
         TextView t=new TextView(this);
         t.setText(s);
         t.setTextColor(muted);
-        t.setTextSize(15);
-        t.setPadding(0,14,0,14);
+        t.setTextSize(14);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0,22,0,22);
         results.addView(t);
     }
 
@@ -104,24 +134,22 @@ public class MainActivity extends Activity {
         String q=query.getText().toString().trim();
         if(q.isEmpty()){query.setError("Enter a song or artist");return;}
         if(BuildConfig.YOUTUBE_API_KEY.isEmpty()){showMessage("YouTube API key is not configured.");return;}
-        search.setEnabled(false);
+        searchIcon.setEnabled(false);
         showMessage("Searching...");
         new Thread(()->{
             try {
                 String u="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q="+URLEncoder.encode(q,"UTF-8")+"&key="+URLEncoder.encode(BuildConfig.YOUTUBE_API_KEY,"UTF-8");
                 HttpURLConnection c=(HttpURLConnection)new URL(u).openConnection();
-                c.setConnectTimeout(12000);
-                c.setReadTimeout(12000);
+                c.setConnectTimeout(12000); c.setReadTimeout(12000);
                 InputStream in=c.getInputStream();
                 ByteArrayOutputStream out=new ByteArrayOutputStream();
-                byte[] buf=new byte[4096];
-                int n;
+                byte[] buf=new byte[4096]; int n;
                 while((n=in.read(buf))>0) out.write(buf,0,n);
                 JSONObject data=new JSONObject(out.toString("UTF-8"));
                 JSONArray items=data.optJSONArray("items");
                 c.disconnect();
                 runOnUiThread(()->{
-                    search.setEnabled(true);
+                    searchIcon.setEnabled(true);
                     results.removeAllViews();
                     if(items==null||items.length()==0){showMessage("No results found.");return;}
                     for(int i=0;i<items.length();i++){
@@ -130,13 +158,12 @@ public class MainActivity extends Activity {
                         JSONObject sn=item==null?null:item.optJSONObject("snippet");
                         if(id==null||sn==null) continue;
                         String video=id.optString("videoId");
-                        if(video.isEmpty()) continue;
-                        addResult(sn.optString("title"),sn.optString("channelTitle"),video);
+                        if(!video.isEmpty()) addResult(sn.optString("title"),sn.optString("channelTitle"),video);
                     }
                     if(results.getChildCount()==0) showMessage("No playable results found.");
                 });
             } catch(Exception ex) {
-                runOnUiThread(()->{search.setEnabled(true);showMessage("Search failed. Check internet, API key and quota.");});
+                runOnUiThread(()->{searchIcon.setEnabled(true);showMessage("Search failed. Check internet, API key and quota.");});
             }
         }).start();
     }
@@ -149,43 +176,72 @@ public class MainActivity extends Activity {
 
     void addResult(String title,String channel,String id) {
         LinearLayout card=new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(14,14,14,14);
-        card.setBackgroundColor(Color.rgb(30,32,40));
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(10,10,12,10);
+        card.setBackground(shape(Color.WHITE,14,Color.rgb(232,234,237)));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
-        cp.bottomMargin=10;
+        cp.bottomMargin=12;
         results.addView(card,cp);
+
+        ImageView thumb=new ImageView(this);
+        thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        thumb.setBackground(shape(Color.rgb(245,245,245),9,0));
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams((int)(getResources().getDisplayMetrics().density*116),(int)(getResources().getDisplayMetrics().density*78));
+        ip.rightMargin=12;
+        card.addView(thumb,ip);
+        loadThumbnail(thumb,"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg");
+
+        LinearLayout info=new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setGravity(Gravity.CENTER_VERTICAL);
+        card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
 
         TextView t=new TextView(this);
         t.setText(title);
-        t.setTextColor(white);
-        t.setTextSize(16);
+        t.setTextColor(ink);
+        t.setTextSize(14);
+        t.setMaxLines(2);
         t.setTypeface(null,Typeface.BOLD);
-        card.addView(t);
+        info.addView(t);
 
         TextView ch=new TextView(this);
         ch.setText(channel);
         ch.setTextColor(muted);
-        ch.setTextSize(13);
+        ch.setTextSize(12);
+        ch.setMaxLines(1);
         ch.setPadding(0,5,0,8);
-        card.addView(ch);
+        info.addView(ch);
 
-        Button play=new Button(this);
-        play.setText("PLAY IN PATEL MUSIC ▶");
-        play.setOnClickListener(v->{
-            playInsideApp(id);
-            player.requestFocus();
-        });
-        card.addView(play);
+        TextView play=new TextView(this);
+        play.setText("PLAY ▶");
+        play.setTextColor(Color.rgb(26,115,232));
+        play.setTextSize(12);
+        play.setTypeface(null,Typeface.BOLD);
+        info.addView(play);
+        View.OnClickListener listener=v->{playInsideApp(id);player.requestFocus();};
+        play.setOnClickListener(listener);
+        thumb.setOnClickListener(listener);
+        card.setOnClickListener(listener);
+    }
+
+    void loadThumbnail(ImageView view,String url) {
+        new Thread(()->{
+            try {
+                HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(10000);
+                Bitmap bmp=BitmapFactory.decodeStream(c.getInputStream());
+                c.disconnect();
+                if(bmp!=null) runOnUiThread(()->view.setImageBitmap(bmp));
+            } catch(Exception ignored) {}
+        }).start();
     }
 
     @Override public void onBackPressed() {
         if(player!=null && player.getVisibility()==View.VISIBLE) {
             player.loadUrl("about:blank");
             player.setVisibility(View.GONE);
-        } else {
-            super.onBackPressed();
-        }
+        } else super.onBackPressed();
     }
 
     @Override protected void onDestroy() {
